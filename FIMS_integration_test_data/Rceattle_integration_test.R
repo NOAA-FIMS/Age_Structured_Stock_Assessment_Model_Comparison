@@ -237,7 +237,8 @@ srr <- rceattle_bh_pars(truth$om_input)
 fit <- fit_rceattle_scenario(
   om_to_rceattle(truth$om_input, truth$om_output, truth$em_input),
   seed_rceattle_inits(om_to_rceattle(truth$om_input, truth$om_output,
-                                     truth$em_input), truth$om_input),
+                                     truth$em_input), truth$om_input,
+                      truth$om_output),
   "random_effects", srr)
 
 # alpha fixed (mapped out), beta estimated
