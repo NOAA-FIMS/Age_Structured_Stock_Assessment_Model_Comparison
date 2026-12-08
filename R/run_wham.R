@@ -83,6 +83,13 @@ run_wham <- function(
     input_wham[["par"]][["mean_rec_pars"]][2] <- log(beta_om)
     input_wham[["map"]][["mean_rec_pars"]] <- factor(c(NA, 1))
 
+    # Start year-1 numbers at age, recruitment and every year's F at the OM's
+    # values, as run_fims() does. WHAM numbers are in thousands. F_pars is log F
+    # in year 1 followed by the change in log F from the year before.
+    input_wham[["par"]][["log_N1"]][1, 1, ] <- log(om_output[["N.age"]][1, ] / 1000)
+    input_wham[["par"]][["log_NAA"]][1, 1, , 1] <- log(om_output[["N.age"]][-1, 1] / 1000)
+    input_wham[["par"]][["F_pars"]][, 1] <- c(log(om_output[["f"]][1]), diff(log(om_output[["f"]])))
+
     fit_wham_random_effects <- wham::fit_wham(
       input_wham,
       do.osa = F, 
