@@ -351,18 +351,19 @@ om_to_rceattle <- function(om_input, om_output = NULL, em_input,
 
 #' Seed Rceattle starting parameters at OM truth
 #'
-#' Starts R0, the recruitment deviations, every year's F and both logistic
-#' selectivities at the OM's values, as run_fims() does. From Rceattle's
-#' defaults (F = 1 every year, inflection at age 0) a quarter of fits failed,
-#' stopping with q 8-31% below truth.
+#' Starts R0, the recruitment deviations, every year's F, both logistic
+#' selectivities and the year-1 numbers at age at the OM's values, as run_fims()
+#' does. From Rceattle's defaults (F = 1 every year, inflection at age 0) a
+#' quarter of fits failed, stopping with q 8-31% below truth.
 #'
 #' @param data_list An Rceattle data_list from om_to_rceattle().
 #' @param om_input The OM truth list (R0, logR.resid, f, sel_fleet, sel_survey,
 #'   ages).
+#' @param om_output The OM output list (N.age).
 #' @return A parameter list suitable for `fit_mod(inits = )`.
 #' @keywords internal
 #' @noRd
-seed_rceattle_inits <- function(data_list, om_input) {
+seed_rceattle_inits <- function(data_list, om_input, om_output) {
   p <- suppressWarnings(Rceattle::build_params(data_list))
   p$rec_pars[1, "R0"] <- log(om_input[["R0"]])            # log-scale R0
   resid <- as.numeric(om_input[["logR.resid"]])
@@ -375,6 +376,9 @@ seed_rceattle_inits <- function(data_list, om_input) {
     p$sel_inf[1, i, 1]     <- sel[[i]][["A50.sel1"]] - om_input[["ages"]][1] + 1  # bin ordinal
     p$log_sel_slp[1, i, 1] <- log(sel[[i]][["slope.sel1"]])
   }
+  # Under initMode = 0, init_dev holds the log year-1 numbers at ages 2 and older.
+  n_ages <- length(om_input[["ages"]])
+  p$init_dev[1, seq_len(n_ages - 1)] <- log(om_output[["N.age"]][1, -1])
   p
 }
 
@@ -966,7 +970,7 @@ run_rceattle <- function(maindir = maindir,
       list(
         outdir    = file.path(casedir, "output", subdir, paste0("s", om_sim)),
         data_list = data_list,
-        inits     = seed_rceattle_inits(data_list, om_input),
+        inits     = seed_rceattle_inits(data_list, om_input, om_output),
         srr_pars  = rceattle_bh_pars(om_input),
         nyrs      = length(om_input[["year"]])
       )
