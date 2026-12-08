@@ -48,7 +48,8 @@ RCEATTLE_SCENARIOS <- c(
 #'
 #'   om_input   true inputs / spec  (year, ages, M.age, W.mt, mat.age, sel_*, ...)
 #'   om_output  true dynamics       (SSB, N.age, f, survey_q, ...) -- truth, for
-#'                                  self-tests; NOT fed to the EM
+#'                                  self-tests and starting values; NOT fed to
+#'                                  the EM as data
 #'   em_input   observed-with-error (L.obs, survey.obs, L.age.obs,
 #'                                  survey.age.obs, n.L, n.survey, cv.L,
 #'                                  cv.survey) -- the data the EM actually fits
@@ -352,7 +353,7 @@ om_to_rceattle <- function(om_input, om_output = NULL, em_input,
 #' Seed Rceattle starting parameters at OM truth
 #'
 #' Starts R0, the recruitment deviations, every year's F, both logistic
-#' selectivities and the year-1 numbers at age at the OM's values, as run_fims()
+#' selectivities and the initial numbers at age at the OM's values, as run_fims()
 #' does. From Rceattle's defaults (F = 1 every year, inflection at age 0) a
 #' quarter of fits failed, stopping with q 8-31% below truth.
 #'
@@ -376,7 +377,7 @@ seed_rceattle_inits <- function(data_list, om_input, om_output) {
     p$sel_inf[1, i, 1]     <- sel[[i]][["A50.sel1"]] - om_input[["ages"]][1] + 1  # bin ordinal
     p$log_sel_slp[1, i, 1] <- log(sel[[i]][["slope.sel1"]])
   }
-  # Under initMode = 0, init_dev holds the log year-1 numbers at ages 2 and older.
+  # Under initMode = 0, init_dev holds the log initial numbers at ages 2 and older.
   n_ages <- length(om_input[["ages"]])
   p$init_dev[1, seq_len(n_ages - 1)] <- log(om_output[["N.age"]][1, -1])
   p
